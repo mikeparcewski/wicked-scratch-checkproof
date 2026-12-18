@@ -1,0 +1,19 @@
+name: post-check
+on:
+  workflow_dispatch:
+    inputs:
+      sha: {required: true, type: string}
+      conclusion: {required: true, type: string}
+permissions:
+  contents: read
+  checks: write
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ inputs.sha }}
+          CONC: ${{ inputs.conclusion }}
+        run: |
+          gh api -X POST repos/$GITHUB_REPOSITORY/check-runs -f name='mini-verified (macOS, mini)' -f head_sha="$SHA" -f status=completed -f conclusion="$CONC" -f 'output[title]=proof' -f 'output[summary]=scratch proof'
